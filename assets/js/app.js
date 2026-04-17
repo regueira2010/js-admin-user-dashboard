@@ -20,8 +20,14 @@ class UsuarioNombre {
     xhr.send();
   }
 
-  listarNombres() {
+  listarNombres() { // Metodo buscar nombre en JSON
     return this.usuarios.map((u) => u.name);
+  }
+
+  filtrarUsuarios(texto) { //Metodo buscar en el input
+    if (!texto) return [];
+    return this.usuarios.filter((u) => u.name.toLowerCase().includes(texto.toLowerCase()),
+    );
   }
 }
 
@@ -32,4 +38,41 @@ document.getElementById("btn-listar-nombres").addEventListener("click", () => {
   mostrar.innerHTML = nombres.map((n) => `<div>• ${n}</div>`).join("");
   console.table(nombres);
 });
+
+/*------------------------------------------------------------------------*/
+/*-------------------------------FIN PRIMER PASO--------------------------*/
+/*------------------------------------------------------------------------*/
+
+// Segundo paso buscar dinamicamente
+const busqueda = document.getElementById("input-busqueda");
+
+busqueda.addEventListener("input", (e) => {
+  const texto = e.target.value.trim();
+  const resultados = nombre.filtrarUsuarios(texto);
+
+  if (texto === "") {
+    mostrar.innerHTML = "Esperando búsqueda...";
+    return;
+  }
+
+  if (resultados.length > 0) {
+    mostrar.innerHTML = resultados.map((u) => `
+            <div class="mb-3 border-bottom border-secondary pb-2">
+                <div class="text-white fw-bold">${u.name}</div>
+                <div class="small">Username: <span class="text-warning">${u.username}</span></div>
+                <div class="small">Email: <span class="text-warning">${u.email}</span></div>
+            </div>
+        `,
+      ).join("");
+    
+    console.log("Coincidencias encontradas:");
+    console.table(resultados.map((u) => ({ username: u.username, email: u.email })));
+  } else {
+    mostrar.innerHTML = `<span class="text-danger">No existen coincidencias en la búsqueda</span>`;
+  }
+});
+
+/*------------------------------------------------------------------------*/
+/*-------------------------------FIN SEGUNDO PASO-------------------------*/
+/*------------------------------------------------------------------------*/
 
