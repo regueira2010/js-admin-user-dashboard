@@ -24,10 +24,25 @@ class UsuarioNombre {
     return this.usuarios.map((u) => u.name);
   }
 
-  filtrarUsuarios(texto) { //Metodo buscar en el input
+  filtrarUsuarios(texto) { // Metodo buscar en el input
     if (!texto) return [];
     return this.usuarios.filter((u) => u.name.toLowerCase().includes(texto.toLowerCase()),
     );
+  }
+  getDireccion(usuario) { // Metodo buscar direccion
+    const { street, suite, city, zipcode } = usuario.address;
+    return `${street}, ${suite} - ${city} (CP: ${zipcode})`;
+  }
+
+  getEmpresa(usuario) { // Metodo buscar empresa
+    const { name, catchPhrase, bs } = usuario.company;
+    return `**${name}**\n*"${catchPhrase}"*\nServicios: ${bs}`;
+  }
+  getContacto(usuario) {
+    return {
+        tel: `${usuario.phone}`,
+        web: `${usuario.website}`
+    };
   }
 }
 
@@ -56,20 +71,53 @@ busqueda.addEventListener("input", (e) => {
   }
 
   if (resultados.length > 0) {
-    mostrar.innerHTML = resultados.map((u) => `
-            <div class="mb-3 border-bottom border-secondary pb-2">
-                <div class="text-white fw-bold">${u.name}</div>
-                <div class="small">Username: <span class="text-warning">${u.username}</span></div>
-                <div class="small">Email: <span class="text-warning">${u.email}</span></div>
+    mostrar.innerHTML = resultados.map((u) => {
+        const contacto = nombre.getContacto(u); // Obtenemos tel y web
+        
+        return `
+        <div class="card bg-secondary text-white border-0 mb-3 shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center border-bottom border-dark pb-2 mb-2">
+                    <div>
+                        <h6 class="mb-0 fw-bold text-info">${u.name}</h6>
+                        <small class="opacity-75">${u.email}</small>
+                    </div>
+                    <span class="badge bg-dark">ID: ${u.id}</span>
+                </div>
+
+                <div class="d-flex gap-3 mb-2 small">
+                    <span>${contacto.tel}</span>
+                    <a href="http://${u.website}" target="_blank" class="text-info text-decoration-none">
+                        ${contacto.web}
+                    </a>
+                </div>
+
+                <div class="p-2 bg-dark bg-opacity-25 rounded mt-2">
+                    <div class="small mb-1">
+                        <span class="text-warning">Dirección:</span> ${nombre.getDireccion(u)}
+                    </div>
+                    <div class="small">
+                        <span class="text-warning">Empresa:</span> ${u.company.name}
+                    </div>
+                </div>
             </div>
-        `,
-      ).join("");
-    
-    console.log("Coincidencias encontradas:");
-    console.table(resultados.map((u) => ({ username: u.username, email: u.email })));
-  } else {
-    mostrar.innerHTML = `<span class="text-danger">No existen coincidencias en la búsqueda</span>`;
-  }
+        </div>
+        `;
+    }).join("");
+
+    // Consola avanzada (Requerimiento del examen)
+    console.clear();
+    console.log("%c INFO AVANZADA GENERADA", "color: #0dcaf0; font-weight: bold;");
+    console.table(resultados.map(u => ({
+        Nombre: u.name,
+        Telefono: u.phone,
+        Web: u.website,
+        Compañia: u.company.name
+    })));
+
+} else {
+    mostrar.innerHTML = `<div class="alert alert-dark text-danger border-danger">No existen coincidencias</div>`;
+}
 });
 
 /*------------------------------------------------------------------------*/
